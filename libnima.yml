@@ -1,0 +1,61 @@
+# Read by libNIMA. See https://github.com/nimaltd/libNIMA
+#
+# The version is written here only. libNIMA makes src/mbs_version.h from it on
+# every install. The copy in the repository is for those who use the code without
+# libNIMA, and --lint says when the two differ.
+
+name: mbs
+version: 1.0.0
+version_header: src/mbs_version.h
+description: Modbus RTU slave over RS485 or RS232, on any UART by interrupt or DMA, on the STM32 HAL
+repository: https://github.com/nimaltd/modbus-slave
+license: Apache-2.0
+
+# The projects it is installed into: STM32, made by CubeMX.
+platform: stm32
+
+# What this library is.
+# kind:     driver, middleware, rtos, protocol, filesystem, utility, bsp
+# category: sensor, storage, display, communication, wireless, rtos, timing,
+#           power, input, math, system
+kind: driver
+category: communication
+
+# Capabilities this library gives other libraries. An RTOS would say [rtos].
+provides: []
+
+# What the project has to offer before this library works.
+requires:
+  libnima: 1.5.0       # the oldest libNIMA that reads this file
+  libraries: []        # mbs never waits, so it needs no osal
+  peripherals:
+    - type: uart
+      count: 1
+      note: one for each slave, asynchronous, 8 bits of data, with its global interrupt enabled. With MBS_TRANSFER_DMA, a DMA for its TX in Normal mode and one for its RX too, Circular best
+    - type: gpio
+      count: 1
+      note: one push pull output for the driver enable of an RS485 driver that needs one, output level Low
+
+stm32:
+  requires:
+    hal: true                  # HAL UART and GPIO, and the tick
+    cmsis: true                # PRIMASK
+    rtos: optional             # with or without one, mbs never waits
+    hal_modules: [uart, gpio]  # must be enabled in stm32xxxx_hal_conf.h
+    c_standard: c11
+
+# Every file keeps the path it has here, so src/ lands in the user's project
+# just as it sits.
+
+headers:
+  - src/mbs.h
+  - src/mbs_config.h   # replaced on install, its USER CODE section kept
+sources:
+  - src/mbs.c
+
+# Copied as they are, alongside the code.
+extras:
+  - LICENSE.md
+  - NOTICE
+  - README.md
+  - CHANGELOG.md
